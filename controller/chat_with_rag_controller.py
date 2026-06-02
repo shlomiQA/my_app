@@ -21,9 +21,11 @@ def get_weaviate_client():
     if weaviate_client is not None and weaviate_client.is_ready():
         return weaviate_client
     try:
+        cloud_url = config.WEAVIATE_CLOUD_BASE_URL or config.WEAVIATE_BASE_URL
+        cloud_key = config.WEAVIATE_CLOUD_API_KEY or config.WEAVIATE_API_KEY
         weaviate_client = weaviate.connect_to_weaviate_cloud(
-            cluster_url=config.WEAVIATE_BASE_URL,
-            auth_credentials=Auth.api_key(config.WEAVIATE_API_KEY),
+            cluster_url=cloud_url,
+            auth_credentials=Auth.api_key(cloud_key),
             headers={"X-OpenAI-Api-Key": config.OPEN_AI_KEY}
         )
         print("✅ Connected to weaviate cloud.")

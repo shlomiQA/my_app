@@ -19,6 +19,8 @@ class Config(BaseSettings):
     SYSTEM_PROMPT: str = ""
     WEAVIATE_BASE_URL: str = ""
     WEAVIATE_API_KEY: str = ""
+    WEAVIATE_CLOUD_BASE_URL: str = ""
+    WEAVIATE_CLOUD_API_KEY: str = ""
     NEXT_PUBLIC_API_URL: str = ""
     ANTHROPIC_API_KEY: str = ""
 

@@ -1,6 +1,7 @@
 import weaviate
 import weaviate.classes.config as wc
 import weaviate.classes.init as wvc
+from weaviate.classes.init import Auth
 import uuid
 from openai import OpenAI
 from config.config import Config
@@ -8,15 +9,32 @@ from config.config import Config
 config = Config()
 openai_client = OpenAI(api_key=config.OPEN_AI_KEY)
 
-client = weaviate.connect_to_local(
-    host="127.0.0.1",
-    port=8080,
-    grpc_port=50051,
-    additional_config=wvc.AdditionalConfig(
-        timeout=wvc.Timeout(init=30, query=60, insert=120)
-    ),
-    skip_init_checks=True
-)
+
+def connect_weaviate():
+    cloud_url = config.WEAVIATE_CLOUD_BASE_URL or config.WEAVIATE_BASE_URL
+    cloud_key = config.WEAVIATE_CLOUD_API_KEY or config.WEAVIATE_API_KEY
+    if cloud_url and cloud_key:
+        print("🌐 Connecting to Weaviate Cloud...")
+        client = weaviate.connect_to_weaviate_cloud(
+            cluster_url=cloud_url,
+            auth_credentials=Auth.api_key(cloud_key),
+            headers={"X-OpenAI-Api-Key": config.OPEN_AI_KEY}
+        )
+        print("✅ Connected to Weaviate Cloud.")
+    else:
+        print("🏠 Connecting to local Weaviate...")
+        client = weaviate.connect_to_local(
+            host="127.0.0.1",
+            port=8080,
+            grpc_port=50051,
+            additional_config=wvc.AdditionalConfig(timeout=wvc.Timeout(init=30, query=60, insert=120)),
+            skip_init_checks=True
+        )
+        print("✅ Connected to local Weaviate.")
+    return client
+
+
+client = connect_weaviate()
 
 COLLECTION_NAME = "Item"
 
